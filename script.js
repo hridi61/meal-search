@@ -50,3 +50,7 @@ function displayMeals(start, end) {
 
     shown = end;
 }
+
+function showAll() {
+    displayMeals(shown, allMeals.length);
+}
