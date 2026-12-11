@@ -3,14 +3,15 @@ var shown = 0;       // koyta meal dekhano hoyeche
 
 function searchMeal() {
     var text = document.getElementById("searchBox").value;
+    var limit = parseInt(document.getElementById("limitBox").value);
     var web = "https://www.themealdb.com/api/json/v1/1/search.php?s=" + text;
 
     fetch(web)
     .then(response => response.json())
-    .then(data => moreSteps(data))
+    .then(data => moreSteps(data, limit))
 }
 
-function moreSteps(data) {
+function moreSteps(data, limit) {
     var mealContainer = document.getElementById("showMeals");
     mealContainer.textContent = "";
 
@@ -20,7 +21,12 @@ function moreSteps(data) {
     }
 
     allMeals = data.meals;
-    displayMeals(0, allMeals.length);
+
+    if (isNaN(limit) || limit > allMeals.length) {
+        limit = allMeals.length;
+    }
+
+    displayMeals(0, limit);
 }
 
 function displayMeals(start, end) {
