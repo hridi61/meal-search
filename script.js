@@ -1,32 +1,50 @@
-var allMeals = [];   // API theke ashha shob meal
-var shown = 0;       // koyta meal dekhano hoyeche
+var allMeals = [];
+var shown = 0;       
 
 function searchMeal() {
-    var text = document.getElementById("searchBox").value;
+    var text = document.getElementById("searchBox").value.trim();
     var limit = parseInt(document.getElementById("limitBox").value);
-    var web = "https://www.themealdb.com/api/json/v1/1/search.php?s=" + text;
+    var status = document.getElementById("status");
+    var mealContainer = document.getElementById("showMeals");
+
+    mealContainer.textContent = "";   
+    allMeals = [];
+    shown = 0;
+
+    if (text === "") {
+        status.textContent = "Please type a meal name to search.";
+        return;
+    }
+    if (isNaN(limit) || limit < 1) {
+        status.textContent = "Please enter how many results you want to see.";
+        return;
+    }
+
+    status.textContent = "Searching...";
+
+    var web = "https://www.themealdb.com/api/json/v1/1/search.php?s=" + encodeURIComponent(text);
 
     fetch(web)
     .then(response => response.json())
     .then(data => moreSteps(data, limit))
+    .catch(function () {
+        status.textContent = "Something went wrong. Check your internet and try again.";
+    });
 }
 
 function moreSteps(data, limit) {
-    var mealContainer = document.getElementById("showMeals");
-    mealContainer.textContent = "";
+    var status = document.getElementById("status");
 
     if (data.meals === null) {
-        mealContainer.innerHTML = "<h4>No meal found</h4>";
+        status.textContent = "No meal found. Try another word.";
         return;
     }
 
     allMeals = data.meals;
+    var end = Math.min(limit, allMeals.length);
+    displayMeals(0, end);
 
-    if (isNaN(limit) || limit > allMeals.length) {
-        limit = allMeals.length;
-    }
-
-    displayMeals(0, limit);
+    status.textContent = "Found " + allMeals.length + " meals. Showing " + shown + ".";
 }
 
 function displayMeals(start, end) {
@@ -52,5 +70,19 @@ function displayMeals(start, end) {
 }
 
 function showAll() {
+    var status = document.getElementById("status");
+
+    if (allMeals.length === 0) {
+        status.textContent = "Search for a meal first.";
+        return;
+    }
+
     displayMeals(shown, allMeals.length);
+    status.textContent = "Found " + allMeals.length + " meals. Showing all " + shown + ".";
 }
+
+document.getElementById("searchBox").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+        searchMeal();
+    }
+});
